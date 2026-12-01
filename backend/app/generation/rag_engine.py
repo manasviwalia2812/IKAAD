@@ -15,10 +15,11 @@ class RAGEngine:
         self,
         persist_dir: str = "faiss_store",
         embedding_model: str = "all-MiniLM-L6-v2",
-        llm_model: str = "llama-3.3-70b-versatile",
+        llm_model: str | None = None,
         top_k: int = 10,
     ):
         self.top_k = top_k
+        llm_model = llm_model or os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
 
         # Resolve persist directory relative to backend/ for consistency
         base_dir = Path(__file__).resolve().parents[3]
@@ -488,4 +489,3 @@ Summary:
           "sources": sources,
           "confidence": confidence
       }
-

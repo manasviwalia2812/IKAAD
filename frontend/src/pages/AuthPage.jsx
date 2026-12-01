@@ -27,40 +27,53 @@ export default function AuthPage({ onLoginSuccess }) {
     const handleSignUp = async (e) => {
         e.preventDefault();
         setIsLoading(true);
-        const { data, error } = await supabase.auth.signUp({
-            email: signupEmail,
-            password: signupPassword,
-            options: {
-                data: { full_name: signupName }
-            }
-        });
-        setIsLoading(false);
+        try {
+            const { data, error } = await supabase.auth.signUp({
+                email: signupEmail,
+                password: signupPassword,
+                options: {
+                    data: { full_name: signupName }
+                }
+            });
 
-        if (error) {
-            displayMessage(error.message);
-        } else {
-            displayMessage('Account Created! Please check email or login.');
-            setIsRightPanelActive(false); // Switch to login
+            if (error) {
+                displayMessage(error.message);
+            } else if (data.session) {
+                onLoginSuccess?.(data.session);
+                navigate('/');
+            } else {
+                displayMessage('Account created. Check your email to confirm it, then sign in.');
+                setIsRightPanelActive(false);
+            }
+        } catch (error) {
+            displayMessage(error instanceof Error ? error.message : 'Sign-up request failed. Check your connection and try again.');
+        } finally {
+            setIsLoading(false);
         }
     };
 
     const handleSignIn = async (e) => {
         e.preventDefault();
         setIsLoading(true);
-        const { data, error } = await supabase.auth.signInWithPassword({
-            email: loginEmail,
-            password: loginPassword,
-        });
-        setIsLoading(false);
+        try {
+            const { data, error } = await supabase.auth.signInWithPassword({
+                email: loginEmail,
+                password: loginPassword,
+            });
 
-        if (error) {
-            displayMessage(error.message);
-        } else {
-            displayMessage('Login Successful!');
-            if (onLoginSuccess) {
-                onLoginSuccess(data.session);
+            if (error) {
+                displayMessage(error.message);
+            } else {
+                displayMessage('Login Successful!');
+                if (onLoginSuccess) {
+                    onLoginSuccess(data.session);
+                }
+                navigate('/');
             }
-            navigate('/');
+        } catch (error) {
+            displayMessage(error instanceof Error ? error.message : 'Sign-in request failed. Check your connection and try again.');
+        } finally {
+            setIsLoading(false);
         }
     };
 
